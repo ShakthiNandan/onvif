@@ -47,12 +47,12 @@ defmodule Onvif.PTZ.Schemas.PTZVector do
   end
 
   @spec with_zoom(t(), float()) :: t()
-  def with_zoom(struct, x) do
+  def with_zoom(%__MODULE__{} = struct, x) do
     %__MODULE__{struct | zoom: x}
   end
 
   @spec with_pan_tilt(t(), float(), float()) :: t()
-  def with_pan_tilt(struct, x, y) do
+  def with_pan_tilt(%__MODULE__{} = struct, x, y) do
     %__MODULE__{struct | pan_tilt: %__MODULE__.PanTilt{x: x, y: y}}
   end
 

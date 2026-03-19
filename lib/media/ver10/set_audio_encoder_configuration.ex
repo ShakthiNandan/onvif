@@ -3,7 +3,7 @@ defmodule Onvif.Media.Ver10.SetAudioEncoderConfiguration do
   import XmlBuilder
 
   alias Onvif.Device
-  alias Onvif.Media.Ver10.Schemas.Profile.AudioEncoderConfiguration
+  alias Onvif.Media.Ver10.Schemas.AudioEncoderConfiguration
 
   def soap_action, do: "http://www.onvif.org/ver10/media/wsdl/SetAudioEncoderConfiguration"
 
@@ -12,51 +12,64 @@ defmodule Onvif.Media.Ver10.SetAudioEncoderConfiguration do
     do: Onvif.Media.Ver10.Media.request(device, args, __MODULE__)
 
   @spec request_body(%AudioEncoderConfiguration{}) :: tuple()
-  def request_body(%AudioEncoderConfiguration{} = audio_encoder_config) do
+  def request_body(%AudioEncoderConfiguration{} = config) do
     element(:"s:Body", [
       element(:"trt:SetAudioEncoderConfiguration", [
-        element(:"trt:Configuration", %{"token" => audio_encoder_config.reference_token}, [
-          element(:"tt:Name", audio_encoder_config.name),
-          element(:"tt:UseCount", audio_encoder_config.use_count),
+        element(:"trt:Configuration", %{"token" => config.token}, [
+          element(:"tt:Name", config.name),
+          element(:"tt:UseCount", config.use_count),
           element(
             :"tt:Encoding",
             Keyword.fetch!(
-              Ecto.Enum.mappings(audio_encoder_config.__struct__, :encoding),
-              audio_encoder_config.encoding
+              Ecto.Enum.mappings(config.__struct__, :encoding),
+              config.encoding
             )
           ),
-          element(:"tt:Bitrate", audio_encoder_config.bitrate),
-          element(:"tt:SampleRate", audio_encoder_config.sample_rate),
-          element(:"tt:Multicast", [
-            element(:"tt:Address", [
-              element(
-                :"tt:Type",
-                Keyword.fetch!(
-                  Ecto.Enum.mappings(
-                    audio_encoder_config.multicast_configuration.ip_address.__struct__,
-                    :type
-                  ),
-                  audio_encoder_config.multicast_configuration.ip_address.type
-                )
-              ),
-              ip_address_element(audio_encoder_config.multicast_configuration)
-            ]),
-            element(:"tt:Port", audio_encoder_config.multicast_configuration.port),
-            element(:"tt:TTL", audio_encoder_config.multicast_configuration.ttl),
-            element(:"tt:AutoStart", audio_encoder_config.multicast_configuration.auto_start)
-          ]),
-          element(:"tt:SessionTimeout", audio_encoder_config.session_timeout)
+          element(:"tt:Bitrate", config.bitrate),
+          element(:"tt:SampleRate", config.sample_rate),
+          multicast_element(config.multicast_configuration),
+          element(:"tt:SessionTimeout", config.session_timeout)
         ]),
         element(:"trt:ForcePersistence", true)
       ])
     ])
   end
 
-  defp ip_address_element(%{ip_address: %{type: :ipv4}} = multicast_configuration),
-    do: element(:"tt:IPv4Address", multicast_configuration.ip_address.ipv4_address)
+  defp multicast_element(%{ip_address: %{type: :ipv4}} = multicast) do
+    element(:"tt:Multicast", [
+      element(:"tt:Address", [
+        element(
+          :"tt:Type",
+          Keyword.fetch!(
+            Ecto.Enum.mappings(multicast.ip_address.__struct__, :type),
+            multicast.ip_address.type
+          )
+        ),
+        element(:"tt:IPv4Address", multicast.ip_address.ipv4_address)
+      ]),
+      element(:"tt:Port", multicast.port),
+      element(:"tt:TTL", multicast.ttl),
+      element(:"tt:AutoStart", multicast.auto_start)
+    ])
+  end
 
-  defp ip_address_element(multicast_configuration),
-    do: element(:"tt:IPv6Address", multicast_configuration.ip_address.ipv6_address)
+  defp multicast_element(%{ip_address: %{type: :ipv6}} = multicast) do
+    element(:"tt:Multicast", [
+      element(:"tt:Address", [
+        element(
+          :"tt:Type",
+          Keyword.fetch!(
+            Ecto.Enum.mappings(multicast.ip_address.__struct__, :type),
+            multicast.ip_address.type
+          )
+        ),
+        element(:"tt:IPv6Address", multicast.ip_address.ipv6_address)
+      ]),
+      element(:"tt:Port", multicast.port),
+      element(:"tt:TTL", multicast.ttl),
+      element(:"tt:AutoStart", multicast.auto_start)
+    ])
+  end
 
   @spec response(String.t()) :: {:ok, String.t()}
   def response(xml_response_body) do
