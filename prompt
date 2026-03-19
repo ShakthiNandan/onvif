@@ -1,0 +1,24 @@
+Let's go! 🕛
+
+cd "D:\Trident\ONVIF ELIXIR PACKAGE\onvif"
+git checkout -b session-01-media-source-gets
+
+
+Then open your CLI agent in that folder.
+
+---
+
+Session 1 is **Media Service — Video & Audio Source GETs** from the plan doc. We're implementing these 8 files in order:
+
+| # | Operation | File |
+|---|---|---|
+| 1 | GetVideoSources | `lib/media/ver10/get_video_sources.ex` |
+| 2 | GetAudioSources | `lib/media/ver10/get_audio_sources.ex` |
+| 3 | GetVideoSourceConfiguration | `lib/media/ver10/get_video_source_configuration.ex` |
+| 4 | GetVideoSourceConfigurations | `lib/media/ver10/get_video_source_configurations.ex` |
+| 5 | GetAudioSourceConfiguration | `lib/media/ver10/get_audio_source_configuration.ex` |
+| 6 | GetAudioSourceConfigurations | `lib/media/ver10/get_audio_source_configurations.ex` |
+| 7 | GetVideoSourceConfigurationOptions | `lib/media/ver10/get_video_source_configuration_options.ex` |
+| 8 | GetAudioSourceConfigurationOptions | `lib/media/ver10/get_audio_source_configuration_options.ex` |
+
+---
