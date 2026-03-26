@@ -1,4 +1,4 @@
-defmodule Onvif.Media.Ver10.Schemas.AudioEncoderConfigurationOptions do
+defmodule Onvif.Media.Ver10.Schemas.AudioSourceConfigurationOptions do
   use Ecto.Schema
   import Ecto.Changeset
   import SweetXml
